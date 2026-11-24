@@ -83,6 +83,7 @@ Kinetograph is in beta, so APIs can still change between versions.
 ### Fixed
 
 - `firstChild`, `lastChild`, `nextSibling` and `previousSibling` are on `Node.prototype`, so a getter taken from it (as Svelte's runtime does) reads elements and text nodes alike.
+- React's scheduler posts its work on the page's `MessageChannel`, as in a browser, instead of Node's `setImmediate`, so a frame held while a concurrent root renders (React Three Fiber's `<Canvas>`) waits for that render instead of firing the page's watchdog timeout.
 - A `setTimeout` made while a frame is held open waits while a message (`postMessage`, a `MessageChannel` port) is still being delivered, so a page that presents from a posted task is not cut short by its own watchdog timeout.
 - The bundle takes `react-dom` from the CLI, as it takes `react`, so a project whose own `react-dom` is another patch version no longer fails with "Incompatible React versions".
 - `window.HTMLIFrameElement` exists, and `<iframe>` elements pass `instanceof` it, so a page that renders with `react-dom` no longer throws on its first commit.

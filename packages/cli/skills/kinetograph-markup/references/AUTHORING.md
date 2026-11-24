@@ -887,7 +887,8 @@ Once installed:
   callbacks run once per frame with the virtual `performance.now()`, after the frame has rendered (so a library that
   draws in one, such as Motion's render step, shows that frame). The shim keeps the real functions for itself.
 - `crypto.getRandomValues()` and `crypto.randomUUID()` draw from the same seeded generator.
-- Nothing else is patched (`setImmediate`, promises and I/O are real).
+- Nothing else is patched (`setImmediate`, promises and I/O are real). React's scheduler is bundled without
+  `setImmediate`, so it posts its work on the page's `MessageChannel` as in a browser, and a held frame waits for it.
 
 `@kinetographdev/core/web/install` (imported by the Node bundle right after it) adds the
 browser globals a project commonly touches: `window` and its sizes (the composition's), `matchMedia`, `new Image()` for
