@@ -3576,12 +3576,12 @@ export class WebGLContext {
     if (xoffset < 0 || yoffset < 0 || xoffset + width > texture.width || yoffset + height > texture.height) return this.fail(GL.INVALID_VALUE);
     const unpack = this.unpackOf(rest.length >= 5 ? null : rest[2]);
     const flags = { ...(unpack.flipY ? { flipY: true } : {}), ...(unpack.premultiply ? { premultiply: true } : {}) };
-    const json = 'pixels' in part ? { pixels: toBase64(part.pixels) } : part;
+    const json = () => ('pixels' in part ? { pixels: toBase64(part.pixels) } : part);
     if (texture.drawnAt === texture.version) {
       // The bytes of an upload are RGBA8, which an R8 or RG8 target does not hold.
       if (texture.format === GL2.R8 || texture.format === GL2.RG8) throw new WebGLUnsupportedError('texSubImage2D into an R8 or RG8 texture a framebuffer drew in; draw into it, or upload the whole texture again');
       this.begin();
-      this.ops.push({ op: 'upload', target: this.registerTarget(texture), x: xoffset, y: yoffset, width, height, ...json, ...flags });
+      this.ops.push({ op: 'upload', target: this.registerTarget(texture), x: xoffset, y: yoffset, width, height, ...json(), ...flags });
       return;
     }
     // Pixels over pixels held here, unflipped and premultiplied alike, are written in place.
@@ -3591,8 +3591,12 @@ export class WebGLContext {
       for (let y = 0; y < height; y += 1) {
         held.set(part.pixels.subarray(y * width * 4, (y + 1) * width * 4), ((yoffset + y) * texture.width + xoffset) * 4);
       }
+    } else if ('pixels' in part && texture.blank && xoffset === 0 && yoffset === 0 && width === texture.width && height === texture.height) {
+      // Pixels over the whole of a texture that holds nothing yet (three.js fills a texStorage2D with a flipped canvas so)
+      // are its picture: the blank storage is not recorded under them.
+      Object.assign(texture, { pixels: part.pixels, src: null, video: null, layer: null, flipY: unpack.flipY, premultiply: unpack.premultiply, patches: [] });
     } else {
-      texture.patches.push({ x: xoffset, y: yoffset, width, height, ...json, ...flags });
+      texture.patches.push({ x: xoffset, y: yoffset, width, height, ...json(), ...flags });
     }
     texture.blank = false;
     texture.version += 1;
