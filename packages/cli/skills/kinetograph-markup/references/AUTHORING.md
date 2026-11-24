@@ -898,7 +898,7 @@ the host tree, `getComputedStyle`, `ResizeObserver`, `IntersectionObserver` and 
 `~/.cache/kinetograph/assets` (fonts: `~/.cache/kinetograph/fonts`) and read from there, so a render after the first is
 offline; a download that fails is a note in `doctor` and `lint`. `fetch()` and `new Image().src` of a remote URL stay
 refused. The tree is mutable from a script (`appendChild`, `prepend`, `insertBefore`, `replaceChildren`, `textContent`,
-`innerHTML`, `cloneNode`, `document.createElement`, `document.head` (a `<style>` there is a stylesheet) and `document.body` (the
+`innerHTML`, `cloneNode`, `document.createElement`, `document.createComment` (comments, also `<!-- -->` in `innerHTML`, are nodes that are never drawn), `document.head` (a `<style>` there is a stylesheet) and `document.body` (the
 top level of the root), `MutationObserver`, `document.createRange()` with `getBoundingClientRect()`, `getNumberOfChars()` and
 `getStartPositionOfChar()` on SVG text), on the reconciler's own host tree, so React's insertions and a library's nodes share a parent
 as in a browser. Refs to DOM elements answer `getBoundingClientRect`, `offsetWidth`, … from the CSS

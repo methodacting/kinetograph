@@ -281,7 +281,7 @@ these on the global object where they are missing:
   remote URL rejects with "remote URLs are not available: Kinetograph renders offline"; the font downloads keep the real
   `fetch` (explicit, cached);
 - `URL.createObjectURL` for blobs is Node's own;
-- `document`: `createElement` (a detached node, never drawn), `createElement('canvas')` (a canvas outside the tree with
+- `document`: `createElement` (a detached node, never drawn), `createComment` (a comment node, kept in the tree and never drawn), `createElement('canvas')` (a canvas outside the tree with
   a recording 2D context, and a recording WebGL context for `getContext('webgl')`, AUTHORING.md §6.5 and §6.7),
   `body`/`documentElement` with the composition's size, queries over the host tree, `fonts` (the `FontFace` shim);
 - `Element`, `HTMLElement`, `SVGElement`, `HTMLImageElement`, `HTMLCanvasElement`, `HTMLIFrameElement` (for

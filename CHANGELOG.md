@@ -7,6 +7,7 @@ Kinetograph is in beta, so APIs can still change between versions.
 
 ### Added
 
+- Comment nodes: `document.createComment`, `<!-- -->` kept by the HTML parser and `innerHTML`, and `Comment` and `CharacterData` globals. Comments sit in `childNodes` and are never drawn, so Svelte's and Vue's comment anchors work.
 - `render --sequence` writes one PNG or JPEG per frame (`--image-format png|jpeg`), and honours `--range` and `--scale` (#103).
 - `still`, `strip` and `onion` take `--scale`, as `render` does (#108).
 - Video with transparency: ProRes 4444 (`.mov`) and VP9 (`.webm`) keep alpha. Codecs that cannot carry it (H.264, H.265, GIF, hardware encoders) are refused when alpha is asked for (#102).
