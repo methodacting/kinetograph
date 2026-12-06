@@ -1,5 +1,5 @@
 // Fetches Dawn for Node (dawn.node, WebGPU) for one platform package: the files of the `webgpu` npm package at a pinned version.
-//   node scripts/fetch-dawn.mjs <darwin-arm64|linux-x64-gnu|win32-x64-msvc> [--cache <dir>] [--out <dir>] [--angle <dir>]
+//   node scripts/fetch-dawn.mjs <darwin-arm64|darwin-x64|linux-x64-gnu|win32-x64-msvc> [--cache <dir>] [--out <dir>] [--angle <dir>]
 //
 // The package (MIT, dawn-gpu/node-webgpu, built from Google's Dawn) holds every platform in one 137 MB tarball. Ours takes only the
 // files of one platform, by exact name: the tarball is checked against its npm integrity (sha512, the one `package-lock.json` has),
@@ -25,6 +25,11 @@ export const INTEGRITY = 'sha512-3L4GfmqJLvYUIEWJngEQY+2HQiUlAFkg8+P8NDDj3Xx5hHH
 // `dir` is the folder of `dist/` the package keeps the platform in (macOS has one build for both architectures); each file is [name, sha256].
 export const PLATFORMS = {
   'darwin-arm64': {
+    dir: 'darwin-universal',
+    files: [['dawn.node', 'f5b278f3dc65276bf1f8a667f91650d32585431d5b2d148ca729f67924c574a3']],
+  },
+  // The macOS build is universal, so an Intel Mac takes the same file.
+  'darwin-x64': {
     dir: 'darwin-universal',
     files: [['dawn.node', 'f5b278f3dc65276bf1f8a667f91650d32585431d5b2d148ca729f67924c574a3']],
   },
@@ -178,7 +183,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(im
   const angleDir = take('--angle');
   const [platform] = args;
   if (!platform || args.length !== 1) {
-    console.error('usage: node scripts/fetch-dawn.mjs <darwin-arm64|linux-x64-gnu|win32-x64-msvc> [--cache <dir>] [--out <dir>] [--angle <dir>]');
+    console.error('usage: node scripts/fetch-dawn.mjs <darwin-arm64|darwin-x64|linux-x64-gnu|win32-x64-msvc> [--cache <dir>] [--out <dir>] [--angle <dir>]');
     process.exit(2);
   }
   fetchDawn(platform, { cacheDir, outDir, angleDir }).catch((e) => {
