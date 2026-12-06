@@ -15,6 +15,8 @@ export class DawnBinaryError extends Error {}
 /** The platform package this process runs on, as `scripts/fetch-dawn.mjs` names it, or null where Dawn has no binary. */
 export function dawnPlatform(platform: string = process.platform, arch: string = process.arch): string | null {
   if (platform === 'darwin' && arch === 'arm64') return 'darwin-arm64';
+  // The macOS dawn.node is universal; an Intel Mac's package carries the same file.
+  if (platform === 'darwin' && arch === 'x64') return 'darwin-x64';
   if (platform === 'linux' && arch === 'x64') return 'linux-x64-gnu';
   if (platform === 'win32' && arch === 'x64') return 'win32-x64-msvc';
   return null;
@@ -34,7 +36,7 @@ export function dawnDirectory(from: string = import.meta.url, env: Record<string
   }
   const platform = dawnPlatform();
   if (platform === null) {
-    throw new DawnBinaryError(`there is no Dawn binary for this platform (${process.platform}-${process.arch}); it ships for macOS arm64, Linux x64 (glibc) and Windows x64`);
+    throw new DawnBinaryError(`there is no Dawn binary for this platform (${process.platform}-${process.arch}); it ships for macOS, Linux x64 (glibc) and Windows x64`);
   }
   const found = platformFolder('dawn', file, from, platform);
   if (found.dir !== null) return found.dir;
